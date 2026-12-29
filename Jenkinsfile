@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        SERVER = 'ubuntu@65.2.63.27'   // your AWS server; change if its IP changes
+        SERVER = 'ubuntu@15.206.194.58'   // your AWS server; change if its IP changes
     }
 
     triggers {
