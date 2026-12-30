@@ -2,7 +2,7 @@ pipeline {
     agent any
 
     environment {
-        SERVER = 'ubuntu@3.109.203.222'
+        SERVER = 'ubuntu@3.110.119.176'
     }
 
     triggers {
