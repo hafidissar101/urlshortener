@@ -13,8 +13,9 @@ form { display:flex; flex-wrap:wrap; gap:.5rem }
 input { flex:1 1 16rem; padding:.7rem; font:inherit; border:2px solid var(--line); border-radius:6px; background:transparent; color:inherit }
 button { padding:.7rem 1.2rem; font:inherit; border:0; border-radius:6px; background:var(--go); color:var(--bg); cursor:pointer }
 a { color:var(--go); overflow-wrap:anywhere }
-table { width:100%; border-collapse:collapse; margin-top:2rem }
-th,td { text-align:left; padding:.5rem; border-bottom:1px solid var(--line); overflow-wrap:anywhere }
+table { width:100%; border-collapse:collapse; margin-top:2rem; table-layout:fixed }
+th:nth-child(1) { width:7rem } th:nth-child(3) { width:5rem }
+th,td { text-align:left; padding:.5rem; border-bottom:1px solid var(--line); overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
 </style>
 </head>
 <body>
@@ -27,7 +28,7 @@ th,td { text-align:left; padding:.5rem; border-bottom:1px solid var(--line); ove
 {% if short %}<p>Your short link: <a href="{{ short }}">{{ short }}</a></p>{% endif %}
 <table>
   <tr><th>Short code</th><th>Goes to</th><th>Clicks</th></tr>
-  {% for l in top %}<tr><td><a href="/{{ l.code }}">{{ l.code }}</a></td><td>{{ l.url }}</td><td>{{ l.clicks }}</td></tr>
+  {% for l in top %}<tr><td><a href="/{{ l.code }}">{{ l.code }}</a></td><td title="{{ l.url }}">{{ l.url }}</td><td>{{ l.clicks }}</td></tr>
   {% else %}<tr><td colspan="3">No links yet. Shorten one above.</td></tr>{% endfor %}
 </table>
 <p><small>Running version {{ version }}</small></p>

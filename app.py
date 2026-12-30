@@ -34,6 +34,8 @@ def create_app():
     def shorten():
         url = request.form.get("url", "").strip()
         parsed = urlparse(url)
+        if len(url) > 2048:
+            return page(400, error="That link is too long (maximum 2048 characters).")
         if parsed.scheme not in ("http", "https") or not parsed.netloc:
             return page(400, error="Enter a full link that starts with http:// or https://")
         code = secrets.token_urlsafe(5)
