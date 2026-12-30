@@ -18,7 +18,7 @@ links = Table("links", meta,
 def create_app():
     app = Flask(__name__)
     meta.create_all(engine)
-    PrometheusMetrics(app, group_by="url_rule")  # serves /metrics
+    PrometheusMetrics(app, group_by="url_rule", excluded_paths=["/health", "/metrics"])  # serves /metrics
 
     def page(status=200, **ctx):
         with engine.connect() as db:
