@@ -3,6 +3,8 @@ import secrets
 from urllib.parse import urlparse
 
 from flask import Flask, abort, redirect, render_template, request
+from flask_limiter import Limiter
+from flask_limiter.util import get_remote_address
 from prometheus_flask_exporter import PrometheusMetrics
 from sqlalchemy import (Column, Integer, MetaData, String, Table, Text,
                         create_engine, insert, select, text, update)
@@ -17,6 +19,7 @@ links = Table("links", meta,
 
 def create_app():
     app = Flask(__name__)
+    limiter = Limiter(get_remote_address, app=app, storage_uri="memory://")
     meta.create_all(engine)
     PrometheusMetrics(app, group_by="url_rule", excluded_paths=["/health", "/metrics"])  # serves /metrics
 
@@ -31,6 +34,7 @@ def create_app():
         return page()
 
     @app.post("/shorten")
+    @limiter.limit("10 per minute")
     def shorten():
         url = request.form.get("url", "").strip()
         parsed = urlparse(url)
@@ -42,6 +46,10 @@ def create_app():
         with engine.begin() as db:
             db.execute(insert(links).values(code=code, url=url, clicks=0))
         return page(short=request.host_url + code)
+
+    @app.errorhandler(429)
+    def too_many(_):
+        return page(429, error="Too many links created. Please wait a minute and try again.")
 
     @app.get("/health")
     def health():
